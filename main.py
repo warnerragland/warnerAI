@@ -7,19 +7,29 @@ from botocore.exceptions import ClientError
 # from dotenv import load_dotenv
 from typing import List
 
-# Load environment variables (works with both .env files and Hugging Face Secrets)
+# Load environment variables (works with .env files, Render, and other platforms)
 try:
-    load_dotenv(dotenv_path=".env", override=True)
+    load_dotenv(dotenv_path=".env", override=False)  # Don't override existing env vars
 except:
-    pass  # Ignore if .env file doesn't exist (for Hugging Face Spaces)
+    pass  # Ignore if .env file doesn't exist (for cloud platforms)
 
+# Get environment variables with error checking
 REPLICATE_API_TOKEN = os.getenv('REPLICATE_API_TOKEN')
 AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
-AWS_REGION = os.getenv('AWS_REGION')
+AWS_REGION = os.getenv('AWS_REGION', 'us-east-1')  # Default region
 S3_BUCKET_NAME = os.getenv('S3_BUCKET_NAME', 'warner-ai-images')
 
-client = replicate.Client(api_token=REPLICATE_API_TOKEN)
+# Validate critical environment variables
+if not REPLICATE_API_TOKEN:
+    print("Warning: REPLICATE_API_TOKEN not found in environment variables")
+
+# Initialize Replicate client
+try:
+    client = replicate.Client(api_token=REPLICATE_API_TOKEN) if REPLICATE_API_TOKEN else None
+except Exception as e:
+    print(f"Error initializing Replicate client: {e}")
+    client = None
 
 # AWS S3 Configuration
 # You'll need to set these environment variables or replace with your values
