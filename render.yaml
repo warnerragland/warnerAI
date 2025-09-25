@@ -9,7 +9,7 @@ services:
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.7
+        value: 3.11.9
       - key: REPLICATE_API_TOKEN
         sync: false
       - key: AWS_ACCESS_KEY_ID
